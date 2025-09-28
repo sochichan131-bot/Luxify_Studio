@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Operator Dashboard — Watch & Click Demo</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#bfe6ff; /* muda biru untuk button */
+      --muted:#9aa5b1;
+      --glass: rgba(255,255,255,0.03);
+      --panel-padding:18px;
+      --max-width:1100px;
+    }
+    *{box-sizing:border-box;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    html,body{height:100%;margin:0;background: linear-gradient(180deg,#071023 0%, #071326 60%); color:#e6eef6;}
+    .container{max-width:var(--max-width);margin:28px auto;padding:16px;}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.02)); border-radius:14px; padding:var(--panel-padding); box-shadow: 0 8px 30px rgba(2,6,23,0.6); border:1px solid rgba(255,255,255,0.03);}
+    header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#8fd6ff,#6fbfff);display:flex;align-items:center;justify-content:center;color:#02233a;font-weight:700;font-size:18px}
+    .title{font-size:18px;font-weight:600}
+    /* Login page */
+    .center-screen{min-height:72vh;display:flex;align-items:center;justify-content:center}
+    .auth-card{width:100%;max-width:520px;padding:28px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));}
+    label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+    input[type="text"]{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;font-size:15px}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;border:none; cursor:pointer;font-weight:600}
+    .btn-primary{background:linear-gradient(90deg,#4fb7ff,#8fd6ff);color:#02233a}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+    .muted{color:var(--muted);font-size:13px}
+    /* Dashboard */
+    .dashboard-grid{display:grid;grid-template-columns: 1fr 420px; gap:18px;}
+    .welcome-box{text-align:center;padding:26px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));}
+    .welcome-box h1{margin:0;font-size:28px;letter-spacing:1px}
+    .welcome-name{font-weight:700;font-size:20px;color:#dff7ff;margin-top:6px}
+    .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+    .stat{background:var(--glass);padding:14px;border-radius:10px;min-width:150px;text-align:center}
+    .stat .n{font-size:18px;font-weight:700}
+    .stat .l{font-size:12px;color:var(--muted)}
+    /* Buttons panel */
+    .panel{height:72vh; overflow:auto; padding:12px;border-radius:10px;background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00)); border:1px solid rgba(255,255,255,0.02);}
+    .buttons-grid{display:grid;grid-template-columns: repeat(auto-fill, minmax(120px,1fr)); gap:10px}
+    .click-btn{
+      padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.05);
+      background:var(--accent); color:#000; font-weight:600; cursor:pointer; text-align:center; font-size:13px;
+      box-shadow: 0 6px 18px rgba(12,30,52,0.18), inset 0 -2px 0 rgba(255,255,255,0.06);
+    }
+    .click-btn:disabled{opacity:0.45; cursor:not-allowed; filter:grayscale(0.06)}
+    .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+    .small{font-size:13px;color:var(--muted)}
+    footer{margin-top:16px;text-align:center;color:var(--muted);font-size:13px}
+    /* responsive */
+    @media (max-width:900px){
+      .dashboard-grid{grid-template-columns:1fr; }
+      .panel{height:58vh}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="top">
+      <div class="brand">
+        <div class="logo">WR</div>
+        <div>
+          <div class="title">Watch & Click — Operator</div>
+          <div class="muted">Demo interface</div>
+        </div>
+      </div>
+      <div id="top-actions"></div>
+    </header>
+    <main id="main-area" class="card center-screen" role="main">
+      <div id="auth" class="auth-card card">
+        <h2 style="margin:0 0 8px 0">Operator Login / Sign Up</h2>
+        <p class="muted">Masukkan nama operator anda. Sistem ini simpan nama pada penyemak imbas (localStorage).</p>
+        <div style="margin-top:12px">
+          <label for="operatorName">Nama Operator</label>
+          <input id="operatorName" type="text" placeholder="Contoh: Ahmad" maxlength="50" />
+        </div>
+        <div style="margin-top:14px;display:flex;gap:8px">
+          <button class="btn btn-primary" id="btnSignup">Sign Up</button>
+          <button class="btn btn-ghost" id="btnLogin">Login</button>
+        </div>
+        <p class="muted" style="margin-top:12px">Jika anda sudah login sebelumnya, klik Login untuk terus masuk.</p>
+      </div>
+    </main>
+    <section id="dashboard" style="display:none">
+      <div class="dashboard-grid">
+        <div>
+          <div class="welcome-box card">
+            <h1>WELCOME</h1>
+            <div id="operatorDisplay" class="welcome-name">[Operator]</div>
+            <div class="stats">
+              <div class="stat"><div class="n">40000</div><div class="l">Target Click Harian (tetap)</div></div>
+              <div class="stat"><div id="clicksToday" class="n">0</div><div class="l">Jumlah Click Hari Ini</div></div>
+              <div class="stat"><div id="imprToday" class="n">0</div><div class="l">Jumlah Impression Hari Ini</div></div>
+            </div>
+            <div class="controls">
+              <button class="btn btn-ghost" id="exportCsv">Export CSV</button>
+              <button class="btn btn-ghost" id="resetCounts">Reset Hari Ini</button>
+              <div class="small">Tarikh: <span id="todayLabel"></span></div>
+            </div>
+          </div>
+          <div style="margin-top:12px" class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-weight:700">Butang Klik (2000)</div>
+              <div class="small">Klik yang telah disable: <span id="totalClickedLabel">0</span>/2000</div>
+            </div>
+            <div class="panel" id="buttonsPanel" tabindex="0" aria-label="panel butang">
+              <div id="buttonsGrid" class="buttons-grid"></div>
+            </div>
+          </div>
+        </div>
+        <aside>
+          <div class="card" style="padding:16px;">
+            <h3 style="margin:0 0 8px 0">Ringkasan</h3>
+            <p class="small">Peraturan ringkas:</p>
+            <ul class="small" style="margin:6px 0 0 16px;padding:0;line-height:1.6">
+              <li>Setiap butang membuka pautan di tab baru dan akan disable selepas ditekan.</li>
+              <li>Impression dikira apabila kursor memasuki butang (mouseenter).</li>
+              <li>Bila 2000 butang ditekan, sistem reset clicked dan semua aktif semula.</li>
+            </ul>
+            <div style="margin-top:12px" class="small">Nota: Data simpan di browser (localStorage) mengikut tarikh.</div>
+          </div>
+          <div style="margin-top:12px" class="card small">
+            <div style="font-weight:700;margin-bottom:8px">Aksi cepat</div>
+            <button class="btn btn-primary" id="btnLogout">Logout</button>
+          </div>
+        </aside>
+      </div>
+      <footer class="card"><div>Built for demo • 2000 dynamic buttons</div></footer>
+    </section>
+  </div>
+<script>
+(function(){
+  const BUTTON_COUNT = 2000;
+  const BUTTON_LINK = "https://www.revenuecpmgate.com/crw7e6mpcg?key=b1e034609b0317352f0363d739cf2f66";
+  const STORAGE_PREFIX = "watchclick_demo_v1_";
+  function todayKey(){return new Date().toISOString().slice(0,10);}
+  function saveJSON(k,v){localStorage.setItem(STORAGE_PREFIX+k,JSON.stringify(v));}
+  function loadJSON(k,def){const raw=localStorage.getItem(STORAGE_PREFIX+k);if(!raw)return def;try{return JSON.parse(raw);}catch(e){return def;}}
+  function getOperator(){return localStorage.getItem(STORAGE_PREFIX+"operator_name")||"";}
+  function setOperator(n){localStorage.setItem(STORAGE_PREFIX+"operator_name",n);}
+  function clearOperator(){localStorage.removeItem(STORAGE_PREFIX+"operator_name");}
+  const operatorNameInput=document.getElementById("operatorName");
+  const btnSignup=document.getElementById("btnSignup");
+  const btnLogin=document.getElementById("btnLogin");
+  const operatorDisplay=document.getElementById("operatorDisplay");
+  const clicksTodayEl=document.getElementById("clicksToday");
+  const imprTodayEl=document.getElementById("imprToday");
+  const buttonsGrid=document.getElementById("buttonsGrid");
+  const totalClickedLabel=document.getElementById("totalClickedLabel");
+  const todayLabel=document.getElementById("todayLabel");
+  const exportCsvBtn=document.getElementById("exportCsv");
+  const resetCountsBtn=document.getElementById("resetCounts");
+  const btnLogout=document.getElementById("btnLogout");
+  const mainArea=document.getElementById("main-area");
+  const dashboard=document.getElementById("dashboard");
+  const topActions=document.getElementById("top-actions");
+  function loadDayState(){const k=todayKey();const d=loadJSON("day_"+k,{clicks:0,impressions:0,clickedButtons:{},impressedButtons:{}});return{key:k,data:d};}
+  function saveDayState(k,d){saveJSON("day_"+k,d);}
+  function showAuth(){mainArea.style.display="";dashboard.style.display="none";topActions.innerHTML="";}
+  function showDashboard(){mainArea.style.display="none";dashboard.style.display="";topActions.innerHTML='<div style="font-size:14px;color:#9aa5b1">Operator: <strong style="color:#dff7ff">'+getOperator()+'</strong></div>';}
+  function buildButtons(dayState){buttonsGrid.innerHTML="";const f=document.createDocumentFragment();for(let i=1;i<=BUTTON_COUNT;i++){const b=document.createElement("button");b.className="click-btn";b.type="button";b.dataset.id=i;b.innerText="Click #"+i;if(dayState.data.clickedButtons[i])b.disabled=true;b.addEventListener("mouseenter",()=>{if(!dayState.data.impressedButtons[i]){dayState.data.impressedButtons[i]=true;dayState.data.impressions++;saveDayState(dayState.key,dayState.data);imprTodayEl.innerText=dayState.data.impressions;}});b.addEventListener("click",()=>{window.open(BUTTON_LINK,"_blank");if(!dayState.data.clickedButtons[i]){dayState.data.clickedButtons[i]=true;dayState.data.clicks++;saveDayState(dayState.key,dayState.data);clicksTodayEl.innerText=dayState.data.clicks;b.disabled=true;totalClickedLabel.innerText=Object.keys(dayState.data.clickedButtons).length;}if(Object.keys(dayState.data.clickedButtons).length>=BUTTON_COUNT){setTimeout(()=>{alert("2000 butang ditekan — reset.");dayState.data.clickedButtons={};dayState.data.clicks=0;saveDayState(dayState.key,dayState.data);document.querySelectorAll("button.click-btn").forEach(x=>x.disabled=false);clicksTodayEl.innerText=0;totalClickedLabel.innerText=0;},150);}});f.appendChild(b);}buttonsGrid.appendChild(f);}
+  function exportCsv(dayState){const rows=[["date","clicks","impressions","clicked_button_count"],[dayState.key,dayState.data.clicks,dayState.data.impressions,Object.keys(dayState.data.clickedButtons).length]];const csv=rows.map(r=>r.join(",")).join("\n");const blob=new Blob([csv],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="report_"+dayState.key+".csv";a.click();}
+  function resetToday(dayState){if(!confirm("Resetkan hari ini?"))return;dayState.data={clicks:0,impressions:0,clickedButtons:{},impressedButtons:{}};saveDayState(dayState.key,dayState.data);clicksTodayEl.innerText=0;imprTodayEl.innerText=0;document.querySelectorAll("button.click-btn").forEach(b=>b.disabled=false);totalClickedLabel.innerText=0;}
+  function init(){const op=getOperator();const ds=loadDayState();todayLabel.innerText=ds.key;clicksTodayEl.innerText=ds.data.clicks;imprTodayEl.innerText=ds.data.impressions;totalClickedLabel.innerText=Object.keys(ds.data.clickedButtons).length;if(op){operatorDisplay.innerText=op;showDashboard();buildButtons(ds);}else{showAuth();}
+    btnSignup.onclick=()=>{const n=operatorNameInput.value.trim();if(!n){alert("Isi nama operator.");return;}setOperator(n);operatorDisplay.innerText=n;operatorNameInput.value="";buildButtons(loadDayState());showDashboard();};
+    btnLogin.onclick=()=>{const n=operatorNameInput.value.trim()||getOperator();if(!n){alert("Isi nama operator.");return;}setOperator(n);operatorDisplay.innerText=n;operatorNameInput.value="";buildButtons(loadDayState());showDashboard();};
+    exportCsvBtn.onclick=()=>exportCsv(loadDayState());resetCountsBtn.onclick=()=>resetToday(loadDayState());btnLogout.onclick=()=>{clearOperator();showAuth();};}
+  init();
+})();</script>
+</body>
+</html>
